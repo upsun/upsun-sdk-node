@@ -100,7 +100,8 @@ export class ObservabilityTask extends TaskBase {
    * @param projectId - The ID of the project.
    * @param environmentId - The ID of the environment.
    * @param params - The time range (`from` and `to`, required), the filters, the order and the cursor.
-   * @return One page of log entries.
+   * @return One page of log entries. While `hasMoreResults` is true, pass `cursor` as `params.cursor` to get
+   * the next page.
    * @throws An error if an ID is empty, or if the API request fails.
    */
   async logsQuery(
@@ -325,7 +326,9 @@ export class ObservabilityTask extends TaskBase {
    * @param projectId - The ID of the project.
    * @param environmentId - The ID of the environment.
    * @param params - The time range (`from` and `to`, required) and the filters.
-   * @return The server transaction breakdown.
+   * @return The server transaction breakdown. Pass a `transactions.data[].transaction` value to `listProfiles`
+   * as `params.transaction`, or to `serverTopSpans` as `params.transactions: [transaction]` with
+   * `params.transactionsMode: '1'` (additive). Always set `transactionsMode` explicitly.
    * @throws An error if an ID is empty, or if the API request fails.
    */
   async serverTransactionsBreakdown(
@@ -348,7 +351,10 @@ export class ObservabilityTask extends TaskBase {
    * @param projectId - The ID of the project.
    * @param environmentId - The ID of the environment.
    * @param params - (Optional) The filters, the sort and the pagination.
-   * @return One page of profiling results.
+   * @return One page of profiling results. Pass `profiles[].uuid` as the `uuid` argument of `getProfile`,
+   * `profileGraph`, `profileSubprofiles` and `profileTimeline`. `profiles[].agent.envUuid` is the Blackfire
+   * environment UUID, for the Blackfire web URL `https://blackfire.io/envs/<envUuid>/profiles/<uuid>/graph`; no
+   * SDK method takes it. The top-level `agent` is the Blackfire agent UUID.
    * @throws An error if an ID is empty, or if the API request fails.
    */
   async listProfiles(
@@ -371,7 +377,9 @@ export class ObservabilityTask extends TaskBase {
    * @param projectId - The ID of the project.
    * @param environmentId - The ID of the environment.
    * @param params - (Optional) The time range (`from` and `to`), the transaction filter and the result limit.
-   * @return The recommendation statistics.
+   * @return The recommendation statistics. Pass `recommendations[].profileUuid` (present when the item has a
+   * latest profile) as the `uuid` argument of `getProfile`, `profileGraph`, `profileSubprofiles` and
+   * `profileTimeline`.
    * @throws An error if an ID is empty, or if the API request fails.
    */
   async profileRecommendations(

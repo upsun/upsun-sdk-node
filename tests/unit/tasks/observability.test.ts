@@ -134,6 +134,21 @@ describe('ObservabilityTask', () => {
       expect(result.data[0].content).toBe('boom');
     });
 
+    it('should keep the cursor and the links for the next page', async () => {
+      responseBody = {
+        data: [],
+        _cursor: 'next-page',
+        _has_more_results: true,
+        _links: { next: { href: 'https://api.example.com/logs/query?cursor=next-page' } },
+      };
+
+      const result = await task.logsQuery('proj-1', 'main', { from: 1, to: 2 });
+
+      expect(result.cursor).toBe('next-page');
+      expect(result.hasMoreResults).toBe(true);
+      expect(result.links.next?.href).toBe('https://api.example.com/logs/query?cursor=next-page');
+    });
+
     it('should require a project ID', async () => {
       await expect(task.logsQuery('', 'main', { from: 1, to: 2 })).rejects.toThrow(
         'Project ID is required',
@@ -416,6 +431,14 @@ describe('ObservabilityTask', () => {
       expect(url.searchParams.get('to')).toBe('1700003600');
     });
 
+    it('should keep the transaction name for the profiles and top spans calls', async () => {
+      responseBody = { transactions: { data: [{ transaction: 'App\\Controller::index' }] } };
+
+      const result = await task.serverTransactionsBreakdown('proj-1', 'main', { from: 1, to: 2 });
+
+      expect(result.transactions.data[0].transaction).toBe('App\\Controller::index');
+    });
+
     it('should require a project ID', async () => {
       await expect(
         task.serverTransactionsBreakdown('', 'main', { from: 1700000000, to: 1700003600 }),
@@ -458,6 +481,29 @@ describe('ObservabilityTask', () => {
       expect(url.searchParams.get('start_date')).toBe('2026-11-01T00:00:00.000Z');
       expect(url.searchParams.get('page')).toBe('2');
       expect(url.searchParams.get('items_per_page')).toBe('20');
+    });
+
+    it('should keep the profile UUID, the Blackfire environment UUID and the links', async () => {
+      responseBody = {
+        _agent: 'agent-uuid',
+        profiles: [
+          {
+            uuid: 'profile-uuid',
+            name: 'GET /cart',
+            agent: { uuid: 'agent-uuid', env_uuid: 'env-uuid' },
+            _links: {
+              graph_url: { href: 'https://blackfire.io/envs/env-uuid/profiles/profile-uuid/graph' },
+            },
+          },
+        ],
+      };
+
+      const result = await task.listProfiles('proj-1', 'main');
+
+      expect(result.agent).toBe('agent-uuid');
+      expect(result.profiles[0].uuid).toBe('profile-uuid');
+      expect(result.profiles[0].agent?.envUuid).toBe('env-uuid');
+      expect(JSON.stringify(result.profiles[0].links)).toContain('/envs/env-uuid/profiles/');
     });
 
     it('should keep the IDs of the arguments when the params also hold IDs', async () => {
@@ -506,6 +552,16 @@ describe('ObservabilityTask', () => {
       expect(url.searchParams.get('to')).toBe('1700003600');
       expect(url.searchParams.get('transaction')).toBe('GET /cart');
       expect(url.searchParams.get('limit')).toBe('20');
+    });
+
+    it('should keep the profile UUID of each recommendation', async () => {
+      responseBody = { recommendations: [{ profile_uuid: 'profile-uuid' }, {}] };
+
+      const result = await task.profileRecommendations('proj-1', 'main');
+
+      expect(result.recommendations[0].profileUuid).toBe('profile-uuid');
+      // Items with no latest profile have no profile UUID.
+      expect(result.recommendations[1].profileUuid).toBeUndefined();
     });
 
     it('should keep the IDs of the arguments when the params also hold IDs', async () => {
