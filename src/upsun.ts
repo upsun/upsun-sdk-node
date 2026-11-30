@@ -10,6 +10,7 @@ import {
   ApplicationsTask,
   BackupsTask,
   CertificatesTask,
+  ContinuousProfilingTask,
   DomainsTask,
   EnvironmentsTask,
   MountsTask,
@@ -139,6 +140,7 @@ export class UpsunClient {
   public invitations: UsersInvitationsTask;
   public mounts: MountsTask;
   public observability: ObservabilityTask;
+  public continuousProfiling: ContinuousProfilingTask;
   public operations: OperationsTask;
   public organizations: OrganizationsTask;
   public projects: ProjectsTask;
@@ -254,6 +256,7 @@ export class UpsunClient {
     );
     this.mounts = new MountsTask(this);
     this.observability = new ObservabilityTask(this);
+    this.continuousProfiling = new ContinuousProfilingTask(this);
     this.operations = new OperationsTask(this, runtimeOperationsApi);
     this.organizations = new OrganizationsTask(
       this,

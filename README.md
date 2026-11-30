@@ -53,6 +53,33 @@ const projects = await upsunClient.projects.list('<organizationId>');
 const result = await upsunClient.environments.redeploy('<projectId>', '<environmentId>');
 ```
 
+### Example: Merge continuous profiling data
+
+```ts
+const { applications } = await upsunClient.continuousProfiling.listApplications(
+  '<projectId>',
+  '<environmentId>',
+);
+const app = Object.keys(applications)[0];
+
+const result = await upsunClient.continuousProfiling.merge('<projectId>', '<environmentId>', app, {
+  out: 'flamebearerv2',
+  profileType: 'cpu',
+});
+
+switch (result.format) {
+  case 'flamebearerv2':
+    console.log(result.data.flamebearer.names.slice(0, 10));
+    break;
+  case 'dot':
+    console.log(result.data); // GraphViz DOT text
+    break;
+  case 'pprof':
+    console.log(result.data.byteLength); // gzipped pprof bytes
+    break;
+}
+```
+
 ---
 
 ## Development
