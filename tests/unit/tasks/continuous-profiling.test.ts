@@ -204,6 +204,16 @@ describe('ContinuousProfilingTask', () => {
       await expect(task.merge('proj-1', 'main', 'my-app')).rejects.toThrow(SyntaxError);
     });
 
+    it('should reject an unsupported output format before the request', async () => {
+      // Plain JS callers are not limited by the TypeScript type of `out`.
+      const params = { out: 'json' } as any;
+
+      await expect(task.merge('proj-1', 'main', 'my-app', params)).rejects.toThrow(
+        'Unsupported output format: json',
+      );
+      expect(fetchApi).not.toHaveBeenCalled();
+    });
+
     it('should require a project ID', async () => {
       await expect(task.merge('', 'main', 'my-app')).rejects.toThrow('Project ID is required');
       expect(fetchApi).not.toHaveBeenCalled();

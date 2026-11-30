@@ -1,4 +1,4 @@
-import { ContinuousProfilingApi } from '../../api/index.js';
+import { ContinuousProfilingApi, GetApplicationMergeOutEnum } from '../../api/index.js';
 import {
   GetApplicationFilter200Response,
   GetApplicationMerge200ResponseFromJSON,
@@ -109,8 +109,8 @@ export class ContinuousProfilingTask extends TaskBase {
    * @param params - (Optional) The output format (`out`, default `flamebearerv2`), the time range, the profile
    * type and the filters.
    * @return The merged profile; `format` is the requested output format.
-   * @throws An error if an ID is empty, if the API request fails, or a `SyntaxError` if the `flamebearerv2` body
-   * is not valid JSON.
+   * @throws An error if an ID is empty, if `out` is not a supported format, if the API request fails, or a
+   * `SyntaxError` if the `flamebearerv2` body is not valid JSON.
    */
   async merge(
     projectId: string,
@@ -123,6 +123,10 @@ export class ContinuousProfilingTask extends TaskBase {
     TaskBase.checkApplicationId(app);
 
     const out = params?.out ?? 'flamebearerv2';
+    // Untyped callers can pass any string as `out`.
+    if (!Object.values(GetApplicationMergeOutEnum).includes(out)) {
+      throw new Error(`Unsupported output format: ${out}`);
+    }
     const blob = await this.continuousProfilingApi.getApplicationMerge({
       ...params,
       out,
