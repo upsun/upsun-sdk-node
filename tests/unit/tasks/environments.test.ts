@@ -368,7 +368,7 @@ describe('EnvironmentsTask', () => {
 
       const result = await environmentTask.httpAccess('project-123', 'main', {
         isEnabled: true,
-      } as any);
+      });
       expect(result).toEqual({ ok: true });
       expect(mockEnvironmentApi.updateEnvironment).toHaveBeenCalledWith({
         projectId: 'project-123',

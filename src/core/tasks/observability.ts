@@ -188,7 +188,8 @@ export class ObservabilityTask extends TaskBase {
    * Get an overview of the resource metrics of an environment.
    * @param projectId - The ID of the project.
    * @param environmentId - The ID of the environment.
-   * @param params - The time range (`from` and `to`, required) and the filters.
+   * @param params - The time range (`from` and `to`), the metric types (`types`) and the aggregations (`aggs`), all
+   * required, and the filters.
    * @return The resource metrics overview.
    * @throws An error if an ID is empty, or if the API request fails.
    */
@@ -207,7 +208,8 @@ export class ObservabilityTask extends TaskBase {
    * Get a summary of the resource metrics of an environment.
    * @param projectId - The ID of the project.
    * @param environmentId - The ID of the environment.
-   * @param params - The time range (`from` and `to`, required) and the filters.
+   * @param params - The time range (`from` and `to`), the metric types (`types`) and the aggregations (`aggs`), all
+   * required, and the filters.
    * @return The resource metrics summary.
    * @throws An error if an ID is empty, or if the API request fails.
    */
@@ -227,7 +229,8 @@ export class ObservabilityTask extends TaskBase {
    * @param projectId - The ID of the project.
    * @param environmentId - The ID of the environment.
    * @param service - The name of the service or application.
-   * @param params - The time range (`from` and `to`, required) and the filters.
+   * @param params - The time range (`from` and `to`), the metric types (`types`) and the aggregations (`aggs`), all
+   * required, and the filters.
    * @return The resource metrics of the service.
    * @throws An error if an ID or the service name is empty, or if the API request fails.
    */
