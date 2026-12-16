@@ -245,9 +245,16 @@ describe('ObservabilityTask', () => {
     });
   });
 
+  const resourcesParams = {
+    from: 1700000000,
+    to: 1700003600,
+    types: ['cpu', 'memory'] as Array<'cpu' | 'memory'>,
+    aggs: ['avg', 'max'] as Array<'avg' | 'max'>,
+  };
+
   describe('resourcesOverview', () => {
     it('should call GET /observability/resources/overview', async () => {
-      await task.resourcesOverview('proj-1', 'main', { from: 1700000000, to: 1700003600 });
+      await task.resourcesOverview('proj-1', 'main', resourcesParams);
 
       const url = sentUrl();
       expect(url.pathname).toBe(
@@ -255,26 +262,28 @@ describe('ObservabilityTask', () => {
       );
       expect(url.searchParams.get('from')).toBe('1700000000');
       expect(url.searchParams.get('to')).toBe('1700003600');
+      expect(url.searchParams.getAll('types[]')).toEqual(['cpu', 'memory']);
+      expect(url.searchParams.getAll('aggs[]')).toEqual(['avg', 'max']);
     });
 
     it('should require a project ID', async () => {
-      await expect(
-        task.resourcesOverview('', 'main', { from: 1700000000, to: 1700003600 }),
-      ).rejects.toThrow('Project ID is required');
+      await expect(task.resourcesOverview('', 'main', resourcesParams)).rejects.toThrow(
+        'Project ID is required',
+      );
       expect(fetchApi).not.toHaveBeenCalled();
     });
 
     it('should require an environment ID', async () => {
-      await expect(
-        task.resourcesOverview('proj-1', '', { from: 1700000000, to: 1700003600 }),
-      ).rejects.toThrow('Environment ID is required');
+      await expect(task.resourcesOverview('proj-1', '', resourcesParams)).rejects.toThrow(
+        'Environment ID is required',
+      );
       expect(fetchApi).not.toHaveBeenCalled();
     });
   });
 
   describe('resourcesSummary', () => {
     it('should call GET /observability/resources/summary', async () => {
-      await task.resourcesSummary('proj-1', 'main', { from: 1700000000, to: 1700003600 });
+      await task.resourcesSummary('proj-1', 'main', resourcesParams);
 
       const url = sentUrl();
       expect(url.pathname).toBe(
@@ -282,26 +291,28 @@ describe('ObservabilityTask', () => {
       );
       expect(url.searchParams.get('from')).toBe('1700000000');
       expect(url.searchParams.get('to')).toBe('1700003600');
+      expect(url.searchParams.getAll('types[]')).toEqual(['cpu', 'memory']);
+      expect(url.searchParams.getAll('aggs[]')).toEqual(['avg', 'max']);
     });
 
     it('should require a project ID', async () => {
-      await expect(
-        task.resourcesSummary('', 'main', { from: 1700000000, to: 1700003600 }),
-      ).rejects.toThrow('Project ID is required');
+      await expect(task.resourcesSummary('', 'main', resourcesParams)).rejects.toThrow(
+        'Project ID is required',
+      );
       expect(fetchApi).not.toHaveBeenCalled();
     });
 
     it('should require an environment ID', async () => {
-      await expect(
-        task.resourcesSummary('proj-1', '', { from: 1700000000, to: 1700003600 }),
-      ).rejects.toThrow('Environment ID is required');
+      await expect(task.resourcesSummary('proj-1', '', resourcesParams)).rejects.toThrow(
+        'Environment ID is required',
+      );
       expect(fetchApi).not.toHaveBeenCalled();
     });
   });
 
   describe('resourcesByService', () => {
     it('should call GET /observability/resources/service/{service}', async () => {
-      await task.resourcesByService('proj-1', 'main', 'db', { from: 1700000000, to: 1700003600 });
+      await task.resourcesByService('proj-1', 'main', 'db', resourcesParams);
 
       const url = sentUrl();
       expect(url.pathname).toBe(
@@ -309,26 +320,28 @@ describe('ObservabilityTask', () => {
       );
       expect(url.searchParams.get('from')).toBe('1700000000');
       expect(url.searchParams.get('to')).toBe('1700003600');
+      expect(url.searchParams.getAll('types[]')).toEqual(['cpu', 'memory']);
+      expect(url.searchParams.getAll('aggs[]')).toEqual(['avg', 'max']);
     });
 
     it('should require a project ID', async () => {
-      await expect(
-        task.resourcesByService('', 'main', 'db', { from: 1700000000, to: 1700003600 }),
-      ).rejects.toThrow('Project ID is required');
+      await expect(task.resourcesByService('', 'main', 'db', resourcesParams)).rejects.toThrow(
+        'Project ID is required',
+      );
       expect(fetchApi).not.toHaveBeenCalled();
     });
 
     it('should require an environment ID', async () => {
-      await expect(
-        task.resourcesByService('proj-1', '', 'db', { from: 1700000000, to: 1700003600 }),
-      ).rejects.toThrow('Environment ID is required');
+      await expect(task.resourcesByService('proj-1', '', 'db', resourcesParams)).rejects.toThrow(
+        'Environment ID is required',
+      );
       expect(fetchApi).not.toHaveBeenCalled();
     });
 
     it('should require the service name', async () => {
-      await expect(
-        task.resourcesByService('proj-1', 'main', '', { from: 1700000000, to: 1700003600 }),
-      ).rejects.toThrow('Service name is required');
+      await expect(task.resourcesByService('proj-1', 'main', '', resourcesParams)).rejects.toThrow(
+        'Service name is required',
+      );
       expect(fetchApi).not.toHaveBeenCalled();
     });
   });

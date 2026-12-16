@@ -19,7 +19,6 @@ import {
   EnvironmentType,
   EnvironmentVariable,
   FilesInner,
-  HttpAccessPermissions2,
   LogsQuery200Response,
   Resources4InitEnum,
   Resources5InitEnum,
@@ -159,7 +158,7 @@ export class EnvironmentsTask extends TaskBase {
   async httpAccess(
     projectId: string,
     environmentId: string,
-    httpAccess: HttpAccessPermissions2,
+    httpAccess: NonNullable<EnvironmentPatch['httpAccess']>,
   ): Promise<AcceptedResponse> {
     TaskBase.checkProjectId(projectId);
     TaskBase.checkEnvironmentId(environmentId);
