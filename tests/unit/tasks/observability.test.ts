@@ -352,26 +352,30 @@ describe('ObservabilityTask', () => {
       await task.serverOverview('proj-1', 'main', {
         from: 1700000000,
         to: 1700003600,
-        keys: ['wt', 'mu'],
+        keys: ['wt', 'pmu'],
       });
 
       const url = sentUrl();
       expect(url.pathname).toBe('/projects/proj-1/environments/main/observability/server');
       expect(url.searchParams.get('from')).toBe('1700000000');
       expect(url.searchParams.get('to')).toBe('1700003600');
-      expect(url.searchParams.getAll('keys[]')).toEqual(['wt', 'mu']);
+      expect(url.searchParams.getAll('keys[]')).toEqual(['wt', 'pmu']);
     });
 
     it('should require a project ID', async () => {
       await expect(
-        task.serverOverview('', 'main', { from: 1700000000, to: 1700003600, keys: ['wt', 'mu'] }),
+        task.serverOverview('', 'main', { from: 1700000000, to: 1700003600, keys: ['wt', 'pmu'] }),
       ).rejects.toThrow('Project ID is required');
       expect(fetchApi).not.toHaveBeenCalled();
     });
 
     it('should require an environment ID', async () => {
       await expect(
-        task.serverOverview('proj-1', '', { from: 1700000000, to: 1700003600, keys: ['wt', 'mu'] }),
+        task.serverOverview('proj-1', '', {
+          from: 1700000000,
+          to: 1700003600,
+          keys: ['wt', 'pmu'],
+        }),
       ).rejects.toThrow('Environment ID is required');
       expect(fetchApi).not.toHaveBeenCalled();
     });
