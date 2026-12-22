@@ -52,19 +52,6 @@ Integration tests verify complete workflows:
 - Environment lifecycle (pause, resume, deletion)
 - Error handling and recovery
 
-#### End-to-end domain test
-
-`tests/integration/domains.integration.test.ts` calls the real API. It adds a production domain and a replacement domain,
-then deletes them. Each change can start a deployment, so use a test project. Jest skips the test if one of these variables
-is missing:
-
-| Variable                   | Value                                                         |
-| -------------------------- | ------------------------------------------------------------- |
-| `UPSUN_CLI_TOKEN`          | API token of a user who can manage the domains of the project |
-| `UPSUN_E2E_PROJECT_ID`     | ID of the test project                                        |
-| `UPSUN_E2E_ENVIRONMENT_ID` | ID of an active, non-production environment                   |
-| `UPSUN_E2E_DOMAIN`         | Domain that you own; the test adds two subdomains of it       |
-
 ### Performance Tests (`tests/performance/`)
 
 Performance tests verify:
