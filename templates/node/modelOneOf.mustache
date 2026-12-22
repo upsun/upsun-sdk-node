@@ -1,4 +1,4 @@
-import { parseDate, parseDateTime, serializeDate, serializeDateTime } from '../core/runtime{{importFileExtension}}';
+import { parseDate, parseDateTime, parseUnionMember, serializeDate, serializeDateTime } from '../core/runtime{{importFileExtension}}';
 {{#hasImports}}
 {{#oneOfArrays}}
 import type { {{{.}}} } from './{{.}}{{importFileExtension}}';
@@ -49,7 +49,7 @@ export function {{classname}}FromJSONTyped(json: any, ignoreDiscriminator: boole
   }
   {{/-first}}
   if (instanceOf{{{.}}}(json)) {
-    return {{{.}}}FromJSONTyped(json, true);
+    return parseUnionMember(json, {{{.}}}FromJSONTyped);
   }
   {{/oneOfModels}}
   {{#oneOfArrays}}
@@ -172,7 +172,7 @@ export function {{classname}}FromJSONTyped(json: any, ignoreDiscriminator: boole
   {{/isString}}
   {{/isArray}}
   {{/oneOfPrimitives}}
-  return {} as any;
+  return json;
 {{/discriminator}}
 }
 
@@ -323,6 +323,6 @@ export function {{classname}}ToJSONTyped(value?: {{classname}} | null, ignoreDis
   {{/isString}}
   {{/isArray}}
   {{/oneOfPrimitives}}
-  return {};
+  return value;
 {{/discriminator}}
 }
