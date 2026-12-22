@@ -60,7 +60,7 @@ describe('Collection responses', () => {
         projectId: 'proj-1',
         environmentId: 'main',
       }),
-    ).resolves.toMatchObject([task]);
+    ).resolves.toStrictEqual([task]);
   });
 
   it('should keep a composable package that is a string or an object', async () => {
