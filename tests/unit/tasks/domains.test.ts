@@ -101,16 +101,23 @@ describe('DomainsTask', () => {
 
       mockDomainApi.createProjectsEnvironmentsDomains.mockResolvedValue(mockDomain as any);
 
-      const result = await domainsTask.add('project-123', 'example.com', {}, false, '', 'env-456');
+      const result = await domainsTask.add(
+        'project-123',
+        'env-example.com',
+        undefined,
+        undefined,
+        'example.com',
+        'env-456',
+      );
       expect(result).toBeDefined();
       expect(mockDomainApi.createProjectsEnvironmentsDomains).toHaveBeenCalledWith({
         projectId: 'project-123',
         environmentId: 'env-456',
         domainCreateInput: {
-          name: 'example.com',
-          attributes: {},
-          isDefault: false,
-          replacementFor: '',
+          name: 'env-example.com',
+          attributes: undefined,
+          isDefault: undefined,
+          replacementFor: 'example.com',
         },
       });
     });
