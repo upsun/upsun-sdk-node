@@ -1,5 +1,6 @@
 import nock from 'nock';
 
+import { TaskApi } from '../../src/api/index.js';
 import { ProjectPermissionsFromJSON } from '../../src/model/index.js';
 import { UpsunClient } from '../../src/upsun.js';
 
@@ -40,6 +41,21 @@ describe('Collection responses', () => {
       { type: 'production', isDefault: true },
       { type: 'replacement', replacementFor: 'a.example' },
     ]);
+  });
+
+  it('should keep the fields of an item that matches several models', async () => {
+    // A task has no discriminator, and each task matches OCIBuilder, which defines only id and image.
+    const task = { id: 'task-1', runtime: { version: '24' }, dependencies: {}, name: 'migrate' };
+    nock('https://api.upsun.com')
+      .get('/projects/proj-1/environments/main/tasks')
+      .reply(200, [task]);
+
+    await expect(
+      new TaskApi(client.apiConfig).listProjectsEnvironmentsTasks({
+        projectId: 'proj-1',
+        environmentId: 'main',
+      }),
+    ).resolves.toMatchObject([task]);
   });
 
   it('should return an empty collection', async () => {

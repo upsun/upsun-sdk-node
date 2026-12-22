@@ -49,7 +49,8 @@ export function {{classname}}FromJSONTyped(json: any, ignoreDiscriminator: boole
   }
   {{/-first}}
   if (instanceOf{{{.}}}(json)) {
-    return {{{.}}}FromJSONTyped(json, true);
+    // Several models can match: keep the fields that this one does not define.
+    return Object.assign({}, json, {{{.}}}FromJSONTyped(json, true));
   }
   {{/oneOfModels}}
   {{#oneOfArrays}}
