@@ -48,6 +48,19 @@ describe('Collection responses', () => {
     ]);
   });
 
+  it('should keep the difference between a null field and an omitted field', async () => {
+    nock('https://api.upsun.com')
+      .get('/projects/proj-1/domains')
+      .reply(200, [
+        { type: 'production', name: 'a.example', edge: null },
+        { type: 'production', name: 'b.example' },
+      ]);
+
+    const domains = await client.domains.list('proj-1');
+
+    expect(domains).toMatchObject([{ edge: null }, { edge: undefined }]);
+  });
+
   it('should keep the fields of an item that matches several models', async () => {
     // A task has no discriminator, and each task matches OCIBuilder, which defines only id and image.
     const task = { id: 'task-1', runtime: { version: '24' }, dependencies: {}, name: 'migrate' };
