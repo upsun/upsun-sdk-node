@@ -47,6 +47,7 @@ import {
   EnvironmentTypeApi,
   EnvironmentVariablesApi,
   GrantsApi,
+  IntegrationActivityApi,
   InvoicesApi,
   MfaApi,
   OrdersApi,
@@ -201,6 +202,7 @@ export class UpsunClient {
     const environmentTypeApi = new EnvironmentTypeApi(this.apiConfig);
     const environmentVariablesApi = new EnvironmentVariablesApi(this.apiConfig);
     const grantsApi = new GrantsApi(this.apiConfig);
+    const integrationActivityApi = new IntegrationActivityApi(this.apiConfig);
     const invoicesApi = new InvoicesApi(this.apiConfig);
     const mfaApi = new MfaApi(this.apiConfig);
     const ordersApi = new OrdersApi(this.apiConfig);
@@ -248,7 +250,11 @@ export class UpsunClient {
       environmentTypeApi,
       deploymentApi,
     );
-    this.integrations = new IntegrationsTask(this, thirdPartyIntegrationsApi);
+    this.integrations = new IntegrationsTask(
+      this,
+      thirdPartyIntegrationsApi,
+      integrationActivityApi,
+    );
     this.invitations = new UsersInvitationsTask(
       this,
       organizationInvitationsApi,

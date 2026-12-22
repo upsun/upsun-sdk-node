@@ -27,7 +27,7 @@ describe('IntegrationsTask', () => {
       apiConfig: { basePath: 'https://api.upsun.com' },
     } as any;
 
-    integrationsTask = new IntegrationsTask(mockClient, mockApi);
+    integrationsTask = new IntegrationsTask(mockClient, mockApi, {} as any);
   });
 
   afterEach(() => {
