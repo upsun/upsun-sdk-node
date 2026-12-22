@@ -1,7 +1,7 @@
 import nock from 'nock';
 
 import { TaskApi } from '../../src/api/index.js';
-import { ProjectPermissionsFromJSON } from '../../src/model/index.js';
+import { DomainPatchFromJSON, ProjectPermissionsFromJSON } from '../../src/model/index.js';
 import { UpsunClient } from '../../src/upsun.js';
 
 describe('Collection responses', () => {
@@ -56,6 +56,13 @@ describe('Collection responses', () => {
         environmentId: 'main',
       }),
     ).resolves.toMatchObject([task]);
+  });
+
+  it('should keep only the converted name of a field that the matched model defines', () => {
+    expect(DomainPatchFromJSON({ is_default: true, other_field: 'kept' })).toEqual({
+      isDefault: true,
+      other_field: 'kept',
+    });
   });
 
   it('should return an empty collection', async () => {
