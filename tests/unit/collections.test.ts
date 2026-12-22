@@ -1,7 +1,12 @@
 import nock from 'nock';
 
 import { TaskApi } from '../../src/api/index.js';
-import { DomainPatchFromJSON, ProjectPermissionsFromJSON } from '../../src/model/index.js';
+import type { ComposableBuilder } from '../../src/model/index.js';
+import {
+  ComposableImagesToJSON,
+  DomainPatchFromJSON,
+  ProjectPermissionsFromJSON,
+} from '../../src/model/index.js';
 import { UpsunClient } from '../../src/upsun.js';
 
 describe('Collection responses', () => {
@@ -56,6 +61,24 @@ describe('Collection responses', () => {
         environmentId: 'main',
       }),
     ).resolves.toMatchObject([task]);
+  });
+
+  it('should keep a composable package that is a string or an object', async () => {
+    const stack = {
+      runtimes: [],
+      packages: ['yq', { package: 'wkhtmltopdf', channel: 'unstable' }],
+    };
+    nock('https://api.upsun.com')
+      .get('/projects/proj-1/environments/main/tasks')
+      .reply(200, [{ id: 'task-1', stack }]);
+
+    const [task] = await new TaskApi(client.apiConfig).listProjectsEnvironmentsTasks({
+      projectId: 'proj-1',
+      environmentId: 'main',
+    });
+
+    expect(task).toMatchObject({ stack });
+    expect(ComposableImagesToJSON((task as ComposableBuilder).stack)).toEqual(stack);
   });
 
   it('should keep only the converted name of a field that the matched model defines', () => {

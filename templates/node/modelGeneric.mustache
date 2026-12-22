@@ -194,19 +194,7 @@ export function {{classname}}ToJSONTyped(value?: {{#hasReadOnly}}Omit<{{classnam
   };
   {{/hasVars}}
   {{^hasVars}}
-  {{#isArray}}
-  {{#items}}
-  {{^isPrimitiveType}}
-  return value == null ? value : (value as Array<any>).map({{datatype}}ToJSON);
-  {{/isPrimitiveType}}
-  {{#isPrimitiveType}}
   return value;
-  {{/isPrimitiveType}}
-  {{/items}}
-  {{/isArray}}
-  {{^isArray}}
-  return value;
-  {{/isArray}}
   {{/hasVars}}
 }
 {{#validationAttributes}}
