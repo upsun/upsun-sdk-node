@@ -563,10 +563,6 @@ export class ProjectsTask extends TaskBase {
    * @param isDefault - Optional flag indicating whether this domain should be set as the default domain for the
    * project. If true, this domain will be used as the primary domain for accessing the project. If false or not
    * provided, the domain will be added but not set as the default.
-   * @param replacementFor - Optional ID of an existing domain that this new domain should replace. If provided, the new
-   * domain will take over the role of the specified existing domain, and the existing domain will be removed or
-   * deactivated as part of the process. This is useful for smoothly transitioning from one domain to another without
-   * downtime.
    * @return An AcceptedResponse indicating that the request to add the domain has been accepted. The client should
    * check the status of the operation to confirm when the domain has been added and is available for use.
    * @throws An error if the project ID is invalid, if the domain name is invalid, if the attributes are invalid, or if
@@ -577,9 +573,8 @@ export class ProjectsTask extends TaskBase {
     domain: string,
     attributes?: { [key: string]: string },
     isDefault?: boolean,
-    replacementFor?: string,
   ): Promise<AcceptedResponse> {
-    return await this.client.domains.add(projectId, domain, attributes, isDefault, replacementFor);
+    return await this.client.domains.add(projectId, domain, attributes, isDefault);
   }
 
   /**

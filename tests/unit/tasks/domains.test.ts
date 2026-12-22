@@ -80,13 +80,7 @@ describe('DomainsTask', () => {
       mockDomainApi.createProjectsDomains.mockResolvedValue(mockDomain as any);
 
       const attributes = { cdn: 'enabled' };
-      const result = await domainsTask.add(
-        'project-123',
-        'example.com',
-        attributes,
-        true,
-        'old-domain.com',
-      );
+      const result = await domainsTask.add('project-123', 'example.com', attributes, true);
       expect(result).toBeDefined();
       expect(mockDomainApi.createProjectsDomains).toHaveBeenCalledWith({
         projectId: 'project-123',
@@ -94,7 +88,6 @@ describe('DomainsTask', () => {
           name: 'example.com',
           attributes: attributes,
           isDefault: true,
-          replacementFor: 'old-domain.com',
         },
       });
     });

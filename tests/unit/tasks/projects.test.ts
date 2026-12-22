@@ -536,7 +536,7 @@ describe('ProjectsTask', () => {
       (mockClient.domains.list as jest.Mock).mockResolvedValue([{ id: 'dom-1' }]);
       (mockClient.domains.update as jest.Mock).mockResolvedValue({ status: 'ok' });
 
-      await projectsTask.addDomain('proj-1', 'example.com', { env: 'main' }, true, 'old-dom');
+      await projectsTask.addDomain('proj-1', 'example.com', { env: 'main' }, true);
       await projectsTask.deleteDomain('proj-1', 'dom-1');
       await projectsTask.getDomain('proj-1', 'dom-1');
       await projectsTask.listDomains('proj-1');
@@ -547,7 +547,6 @@ describe('ProjectsTask', () => {
         'example.com',
         { env: 'main' },
         true,
-        'old-dom',
       );
       expect(mockClient.domains.delete).toHaveBeenCalledWith('proj-1', 'dom-1');
       expect(mockClient.domains.get).toHaveBeenCalledWith('proj-1', 'dom-1');

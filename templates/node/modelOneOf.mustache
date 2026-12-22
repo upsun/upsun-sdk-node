@@ -200,10 +200,17 @@ export function {{classname}}ToJSONTyped(value?: {{classname}} | null, ignoreDis
   if (typeof value !== 'object') {
     return value;
   }
+  const matches: object[] = [];
   {{/-first}}
   if (instanceOf{{{.}}}(value)) {
-    return {{{.}}}ToJSON(value as {{{.}}});
+    matches.push({{{.}}}ToJSON(value as {{{.}}}));
   }
+  {{#-last}}
+  // Several models can match: send the fields of each one.
+  if (matches.length > 0) {
+    return Object.assign({}, ...matches);
+  }
+  {{/-last}}
   {{/oneOfModels}}
   {{#oneOfArrays}}
   {{#-first}}

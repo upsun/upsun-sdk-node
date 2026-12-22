@@ -20,15 +20,14 @@ export class DomainsTask extends TaskBase {
    * @param attributes - (Optional) A key-value map of additional attributes to associate with the domain.
    * @param isDefault - (Optional) Whether to set this domain as the default domain for the project or environment.
    * If true, this domain will be used as the default domain for the project or environment, and any existing default
-   * domain will be unset.
-   * @param replacementFor - (Optional) The ID of an existing domain that this new domain is replacing. This can be used
-   * to indicate that the new domain is intended to replace an existing domain, which may help with tracking and
-   * management of domains over time.
+   * domain will be unset. Omit it with `replacementFor`: the API refuses the two together.
+   * @param replacementFor - (Optional) The name of the production domain that this domain replaces in a non-production
+   * environment. It requires `environmentId`, and the API refuses it for the production environment.
    * @param environmentId - (Optional) The ID of the environment to add the domain to.
    * If not provided, the domain will be added at the project level.
    * @returns An AcceptedResponse indicating that the domain creation request has been accepted.
    * @throws An error if the project ID is invalid, if the domain name is missing or invalid,
-   * or if there is an issue with the API request.
+   * if `replacementFor` is set without `environmentId`, or if there is an issue with the API request.
    */
   async add(
     projectId: string,
@@ -42,6 +41,10 @@ export class DomainsTask extends TaskBase {
 
     if (!domain) {
       throw new Error('Domain must be a non-empty string');
+    }
+
+    if (replacementFor !== undefined && !environmentId) {
+      throw new Error('Environment ID is required when replacementFor is set');
     }
 
     const domainCreateInput = { name: domain, attributes, isDefault, replacementFor };
