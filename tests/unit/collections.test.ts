@@ -1,0 +1,56 @@
+import nock from 'nock';
+
+import { ProjectPermissionsFromJSON } from '../../src/model/index.js';
+import { UpsunClient } from '../../src/upsun.js';
+
+describe('Collection responses', () => {
+  let client: UpsunClient;
+
+  beforeEach(() => {
+    client = new UpsunClient();
+    client.setBearerToken('test-token');
+  });
+
+  it('should convert each item to its model', async () => {
+    nock('https://api.upsun.com')
+      .get('/projects/proj-1/activities')
+      .reply(200, [
+        { id: 'act-2', created_at: '2026-12-22T11:00:00Z', commands: [{ exit_code: 1 }] },
+        { id: 'act-1', created_at: '2026-12-22T10:00:00Z', commands: [] },
+      ]);
+
+    const activities = await client.activities.list('proj-1');
+
+    expect(activities).toMatchObject([
+      { id: 'act-2', createdAt: new Date('2026-12-22T11:00:00Z'), commands: [{ exitCode: 1 }] },
+      { id: 'act-1', createdAt: new Date('2026-12-22T10:00:00Z'), commands: [] },
+    ]);
+    expect(activities[0]).not.toHaveProperty('created_at');
+  });
+
+  it('should convert each item to the model that its discriminator selects', async () => {
+    nock('https://api.upsun.com')
+      .get('/projects/proj-1/domains')
+      .reply(200, [
+        { type: 'production', name: 'a.example', is_default: true },
+        { type: 'replacement', name: 'b.example', replacement_for: 'a.example' },
+      ]);
+
+    await expect(client.domains.list('proj-1')).resolves.toMatchObject([
+      { type: 'production', isDefault: true },
+      { type: 'replacement', replacementFor: 'a.example' },
+    ]);
+  });
+
+  it('should return an empty collection', async () => {
+    nock('https://api.upsun.com').get('/projects/proj-1/activities').reply(200, []);
+
+    await expect(client.activities.list('proj-1')).resolves.toEqual([]);
+  });
+
+  it('should keep the items of a collection of strings', () => {
+    const permissions = ['activity:view', 'backup:create'];
+
+    expect(ProjectPermissionsFromJSON(permissions)).toEqual(permissions);
+  });
+});
