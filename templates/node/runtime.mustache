@@ -352,6 +352,22 @@ export function exists(json: any, key: string) {
   return value !== null && value !== undefined;
 }
 
+/**
+ * Several models of a union can match: keep the raw fields that the selected model does not read.
+ */
+export function parseUnionMember<T>(json: any, parse: (json: any, ignoreDiscriminator: boolean) => T): T {
+  const readFields = new Set<string | symbol>();
+  const recorder = new Proxy(json, {
+    get(target, name) {
+      readFields.add(name);
+      return target[name];
+    },
+  });
+  const model = parse(recorder, true);
+  const otherFields = Object.entries(json).filter(([name]) => !readFields.has(name));
+  return Object.assign(Object.fromEntries(otherFields), model);
+}
+
 {{^withoutRuntimeChecks}}
 export function mapValues(data: any, fn: (item: any) => any) {
   const result: { [key: string]: any } = {};

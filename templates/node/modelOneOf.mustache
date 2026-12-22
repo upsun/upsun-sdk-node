@@ -1,4 +1,4 @@
-import { parseDate, parseDateTime, serializeDate, serializeDateTime } from '../core/runtime{{importFileExtension}}';
+import { parseDate, parseDateTime, parseUnionMember, serializeDate, serializeDateTime } from '../core/runtime{{importFileExtension}}';
 {{#hasImports}}
 {{#oneOfArrays}}
 import type { {{{.}}} } from './{{.}}{{importFileExtension}}';
@@ -49,11 +49,7 @@ export function {{classname}}FromJSONTyped(json: any, ignoreDiscriminator: boole
   }
   {{/-first}}
   if (instanceOf{{{.}}}(json)) {
-    // Several models can match: keep the fields that this one does not define.
-    const model = {{{.}}}FromJSONTyped(json, true);
-    const definedFields = {{{.}}}ToJSON(model);
-    const otherFields = Object.entries(json).filter(([name]) => !(name in definedFields));
-    return Object.assign(Object.fromEntries(otherFields), model);
+    return parseUnionMember(json, {{{.}}}FromJSONTyped);
   }
   {{/oneOfModels}}
   {{#oneOfArrays}}
