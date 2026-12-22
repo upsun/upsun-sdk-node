@@ -18,7 +18,6 @@ type TokenResponse = {
  * - Concurrent callers share a single in-flight acquisition promise (thundering-herd protection)
  */
 export class OAuth2Client {
-  private typeToken: string | null = null;
   private accessToken: string | null = null;
   private refreshToken: string | null = null;
   private tokenExpiry: number = 0; // timestamp in ms
@@ -98,7 +97,7 @@ export class OAuth2Client {
   async getAuthorization(): Promise<string> {
     await this.ensureValidToken();
 
-    //TODO use typeToken.
+    //TODO use token_type.
     return `${this.accessToken}`;
   }
 
@@ -108,7 +107,6 @@ export class OAuth2Client {
    * @param data - The token response data.
    */
   private storeTokenData(data: TokenResponse): void {
-    this.typeToken = data.token_type;
     this.accessToken = data.access_token;
     this.refreshToken = data.refresh_token ?? null;
     this.tokenExpiry = Date.now() + data.expires_in * 1000;
