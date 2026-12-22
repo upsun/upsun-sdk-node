@@ -76,6 +76,22 @@ describe('Domain creation request', () => {
     });
   });
 
+  // An empty string is often an unset variable: the caller must see the error of the API.
+  it('sends an empty replacementFor', async () => {
+    acceptDomainOn(ENVIRONMENT_DOMAINS);
+
+    await client.domains.add(
+      'project-1',
+      'staging.example.com',
+      undefined,
+      undefined,
+      '',
+      'staging',
+    );
+
+    expect(sentBody).toEqual({ name: 'staging.example.com', replacement_for: '' });
+  });
+
   it('sends the attributes and the default flag of a production domain', async () => {
     acceptDomainOn(PROJECT_DOMAINS);
 
@@ -88,9 +104,13 @@ describe('Domain creation request', () => {
     });
   });
 
-  it.each([undefined, ''])(
-    'refuses replacementFor before a request when the environment is %p',
-    async environmentId => {
+  it.each([
+    ['www.example.com', undefined],
+    ['www.example.com', ''],
+    ['', undefined],
+  ])(
+    'refuses replacementFor %p before a request when the environment is %p',
+    async (replacementFor, environmentId) => {
       const request = acceptDomainOn(PROJECT_DOMAINS);
 
       await expect(
@@ -99,7 +119,7 @@ describe('Domain creation request', () => {
           'staging.example.com',
           undefined,
           undefined,
-          'www.example.com',
+          replacementFor,
           environmentId,
         ),
       ).rejects.toThrow('Environment ID is required when replacementFor is set');
