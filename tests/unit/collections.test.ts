@@ -3,9 +3,13 @@ import nock from 'nock';
 import { TaskApi } from '../../src/api/index.js';
 import type { ComposableBuilder } from '../../src/model/index.js';
 import {
+  ApiTokenFromJSON,
+  AutoscalerTriggersFromJSON,
   ComposableImagesToJSON,
   DomainPatchFromJSON,
+  FoundationDeploymentTargetPatchFromJSON,
   ProjectPermissionsFromJSON,
+  RouteCollectionFromJSON,
 } from '../../src/model/index.js';
 import { UpsunClient } from '../../src/upsun.js';
 
@@ -59,6 +63,16 @@ describe('Collection responses', () => {
     const domains = await client.domains.list('proj-1');
 
     expect(domains).toMatchObject([{ edge: null }, { edge: undefined }]);
+  });
+
+  it('should keep a null field, whatever the type of the field', () => {
+    const [route] = RouteCollectionFromJSON([{ type: 'upstream', primary: null }]);
+
+    expect(route).toHaveProperty('primary', null);
+    // new Date(null) gives 1970-01-01, not an error.
+    expect(ApiTokenFromJSON({ last_used_at: null })).toHaveProperty('lastUsedAt', null);
+    expect(AutoscalerTriggersFromJSON({ cpu: null })).toHaveProperty('cpu', null);
+    expect(FoundationDeploymentTargetPatchFromJSON({ hosts: null })).toHaveProperty('hosts', null);
   });
 
   it('should keep the fields of an item that matches several models', async () => {
