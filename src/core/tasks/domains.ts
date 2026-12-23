@@ -49,7 +49,7 @@ export class DomainsTask extends TaskBase {
 
     const domainCreateInput = { name: domain, attributes, isDefault, replacementFor };
 
-    if (!environmentId) {
+    if (environmentId === undefined) {
       return await this.domApi.createProjectsDomains({ projectId, domainCreateInput });
     } else {
       TaskBase.checkEnvironmentId(environmentId);
@@ -80,7 +80,7 @@ export class DomainsTask extends TaskBase {
     TaskBase.checkProjectId(projectId);
     TaskBase.checkDomainId(domainId);
 
-    if (!environmentId) {
+    if (environmentId === undefined) {
       return await this.domApi.deleteProjectsDomains({ projectId, domainId });
     } else {
       TaskBase.checkEnvironmentId(environmentId);
@@ -105,7 +105,7 @@ export class DomainsTask extends TaskBase {
     TaskBase.checkProjectId(projectId);
     TaskBase.checkDomainId(domainId);
 
-    if (!environmentId) {
+    if (environmentId === undefined) {
       return await this.domApi.getProjectsDomains({ projectId, domainId });
     } else {
       TaskBase.checkEnvironmentId(environmentId);
@@ -129,7 +129,7 @@ export class DomainsTask extends TaskBase {
   async list(projectId: string, environmentId?: string): Promise<DomainCollection> {
     TaskBase.checkProjectId(projectId);
 
-    if (!environmentId) {
+    if (environmentId === undefined) {
       return await this.domApi.listProjectsDomains({ projectId });
     } else {
       TaskBase.checkEnvironmentId(environmentId);
@@ -158,7 +158,7 @@ export class DomainsTask extends TaskBase {
     TaskBase.checkProjectId(projectId);
     TaskBase.checkDomainId(domainId);
 
-    if (!environmentId) {
+    if (environmentId === undefined) {
       return await this.domApi.updateProjectsDomains({
         projectId,
         domainId,

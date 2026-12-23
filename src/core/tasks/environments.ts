@@ -547,6 +547,8 @@ export class EnvironmentsTask extends TaskBase {
     environmentId: string,
     activityId: string,
   ): Promise<AcceptedResponse> {
+    TaskBase.checkEnvironmentId(environmentId);
+
     return await this.client.activities.cancel(projectId, activityId, environmentId);
   }
 
@@ -564,6 +566,8 @@ export class EnvironmentsTask extends TaskBase {
     environmentId: string,
     activityId: string,
   ): Promise<Activity> {
+    TaskBase.checkEnvironmentId(environmentId);
+
     return await this.client.activities.get(projectId, activityId, environmentId);
   }
 
@@ -575,6 +579,8 @@ export class EnvironmentsTask extends TaskBase {
    * @throws An error if the project ID or environment ID is invalid, or if there is an issue with the API request.
    */
   async listActivities(projectId: string, environmentId: string): Promise<Activity[]> {
+    TaskBase.checkEnvironmentId(environmentId);
+
     return await this.client.activities.list(projectId, environmentId);
   }
 
@@ -880,6 +886,8 @@ export class EnvironmentsTask extends TaskBase {
     isDefault?: boolean,
     replacementFor?: string,
   ): Promise<AcceptedResponse> {
+    TaskBase.checkEnvironmentId(environmentId);
+
     return await this.client.domains.add(
       projectId,
       domainName,
@@ -904,6 +912,8 @@ export class EnvironmentsTask extends TaskBase {
     environmentId: string,
     domainId: string,
   ): Promise<AcceptedResponse> {
+    TaskBase.checkEnvironmentId(environmentId);
+
     return await this.client.domains.delete(projectId, domainId, environmentId);
   }
 
@@ -917,6 +927,8 @@ export class EnvironmentsTask extends TaskBase {
    * the environment, or if there is an issue with the API request.
    */
   async getDomain(projectId: string, environmentId: string, domainId: string): Promise<Domain> {
+    TaskBase.checkEnvironmentId(environmentId);
+
     return await this.client.domains.get(projectId, domainId, environmentId);
   }
 
@@ -928,6 +940,8 @@ export class EnvironmentsTask extends TaskBase {
    * @throws An error if the project ID or environment ID is invalid, or if there is an issue with the API request.
    */
   async listDomains(projectId: string, environmentId: string): Promise<Domain[]> {
+    TaskBase.checkEnvironmentId(environmentId);
+
     return await this.client.domains.list(projectId, environmentId);
   }
 
@@ -948,6 +962,8 @@ export class EnvironmentsTask extends TaskBase {
     domainId: string,
     domainPatch: DomainPatch,
   ): Promise<AcceptedResponse> {
+    TaskBase.checkEnvironmentId(environmentId);
+
     return await this.client.domains.update(projectId, domainId, domainPatch, environmentId);
   }
 
