@@ -20,6 +20,7 @@ import {
   Project,
   ProjectCapabilities,
   ProjectSettings,
+  ProjectSettingsPatch,
   ProjectVariable,
   Subscription,
   Domain,
@@ -78,8 +79,8 @@ export class ProjectsTask extends TaskBase {
   /**
    * Schedule a maintenance redeploy of all the eligible environments of a project.
    * @param projectId - The ID of the project.
-   * @param safe - (Optional) Redeploy even if the last state update was not successful, and always upgrade the
-   * service images. Defaults to false.
+   * @param safe - (Optional) Redeploy the current deployment with upgraded service images, without rebuilding from the
+   * latest code. Defaults to false.
    * @return An AcceptedResponse indicating that the maintenance redeploy request has been accepted.
    * @throws An error if the project ID is invalid, or if there is an issue with the API request.
    */
@@ -326,13 +327,16 @@ export class ProjectsTask extends TaskBase {
   /**
    * Update project settings.
    * @param projectId - The ID of the project to update settings for.
-   * @param settings - The new settings to apply to the project.
+   * @param settings - The settings to change. The other settings keep their value.
    * @return An AcceptedResponse indicating that the request to update the project settings has been accepted.
    * The client should check the status of the update to confirm when it has been applied.
    * @throws An error if the project ID is invalid, if the settings are invalid, or if there is an issue with the API
    * request.
    */
-  async updateSettings(projectId: string, settings: ProjectSettings): Promise<AcceptedResponse> {
+  async updateSettings(
+    projectId: string,
+    settings: ProjectSettingsPatch,
+  ): Promise<AcceptedResponse> {
     TaskBase.checkProjectId(projectId);
 
     return await this.settingsApi.updateProjectsSettings({

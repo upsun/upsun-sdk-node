@@ -377,8 +377,8 @@ export class EnvironmentsTask extends TaskBase {
    * Schedule a maintenance redeploy of an environment.
    * @param projectId the ID of the project.
    * @param environmentId the ID of the environment to redeploy.
-   * @param safe - (Optional) Redeploy even if the last state update was not successful, and always upgrade the
-   * service images. Defaults to false.
+   * @param safe - (Optional) Redeploy the current deployment with upgraded service images, without rebuilding from the
+   * latest code. Defaults to false.
    * @return An AcceptedResponse indicating that the maintenance redeploy request has been accepted.
    * @throws An error if the project ID or environment ID is invalid, or if there is an issue with the API request.
    */
@@ -394,6 +394,30 @@ export class EnvironmentsTask extends TaskBase {
       projectId,
       environmentId,
       environmentMaintenanceRedeployInput: { safe },
+    });
+  }
+
+  /**
+   * Send the current deployment of an environment to the edge again, without a redeploy. The API refuses the request if
+   * the environment is not served through the edge, or if its last state update was not successful.
+   * @param projectId - The ID of the project.
+   * @param environmentId - The ID of the environment to refresh.
+   * @param purge - (Optional) Purge the edge cache for the hostnames of the environment. Defaults to false.
+   * @return An AcceptedResponse indicating that the refresh request has been accepted.
+   * @throws An error if the project ID or environment ID is invalid, or if there is an issue with the API request.
+   */
+  async refreshEdge(
+    projectId: string,
+    environmentId: string,
+    purge: boolean = false,
+  ): Promise<AcceptedResponse> {
+    TaskBase.checkProjectId(projectId);
+    TaskBase.checkEnvironmentId(environmentId);
+
+    return await this.envApi.refreshEnvironmentEdge({
+      projectId,
+      environmentId,
+      environmentEdgeRefreshInput: { purge },
     });
   }
 
