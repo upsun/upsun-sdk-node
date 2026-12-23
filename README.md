@@ -53,6 +53,19 @@ const projects = await upsunClient.projects.list('<organizationId>');
 const result = await upsunClient.environments.redeploy('<projectId>', '<environmentId>');
 ```
 
+### Example: Read the activities of an integration
+
+```ts
+const activities = await upsunClient.integrations.listActivities('<projectId>', '<integrationId>');
+
+const activity = await upsunClient.integrations.getActivity(
+  '<projectId>',
+  '<integrationId>',
+  activities[0].id,
+);
+console.log(activity.state, activity.createdAt);
+```
+
 ### Example: Merge continuous profiling data
 
 ```ts

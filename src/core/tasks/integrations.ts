@@ -1,6 +1,7 @@
-import { ThirdPartyIntegrationsApi } from '../../api/index.js';
+import { IntegrationActivityApi, ThirdPartyIntegrationsApi } from '../../api/index.js';
 import {
   AcceptedResponse,
+  Activity,
   Integration,
   IntegrationCollection,
   IntegrationCreateCreateInput,
@@ -14,6 +15,7 @@ export class IntegrationsTask extends TaskBase {
   constructor(
     protected readonly client: UpsunClient,
     private thirdPartyIntegrationsApi: ThirdPartyIntegrationsApi,
+    private integrationActivityApi: IntegrationActivityApi,
   ) {
     super(client);
   }
@@ -139,6 +141,74 @@ export class IntegrationsTask extends TaskBase {
       integrationId,
       // TypeScript cannot narrow a spread over the generic T to the matching union member.
       integrationPatch: { type, ...params } as IntegrationPatch,
+    });
+  }
+
+  /**
+   * List the activities of an integration.
+   * @param projectId - The ID of the project that contains the integration.
+   * @param integrationId - The ID of the integration to list activities for.
+   * @return A list of the activities of the specified integration.
+   * @throws An error if the project ID or integration ID is invalid, or if there is an issue with the API request.
+   */
+  async listActivities(projectId: string, integrationId: string): Promise<Activity[]> {
+    TaskBase.checkProjectId(projectId);
+    TaskBase.checkIntegrationId(integrationId);
+
+    return await this.integrationActivityApi.listProjectsIntegrationsActivities({
+      projectId,
+      integrationId,
+    });
+  }
+
+  /**
+   * Get the details of an activity of an integration.
+   * @param projectId - The ID of the project that contains the integration.
+   * @param integrationId - The ID of the integration that the activity belongs to.
+   * @param activityId - The ID of the activity to retrieve.
+   * @return The details of the specified activity.
+   * @throws An error if the project ID, integration ID, or activity ID is invalid, or if there is an issue with the
+   * API request.
+   */
+  async getActivity(
+    projectId: string,
+    integrationId: string,
+    activityId: string,
+  ): Promise<Activity> {
+    TaskBase.checkProjectId(projectId);
+    TaskBase.checkIntegrationId(integrationId);
+    TaskBase.checkActivityId(activityId);
+
+    return await this.integrationActivityApi.getProjectsIntegrationsActivities({
+      projectId,
+      integrationId,
+      activityId,
+    });
+  }
+
+  /**
+   * Cancel an activity of an integration. Some activities cannot be cancelled.
+   * @param projectId - The ID of the project that contains the integration.
+   * @param integrationId - The ID of the integration that the activity belongs to.
+   * @param activityId - The ID of the activity to cancel.
+   * @return An AcceptedResponse indicating that the cancellation request has been accepted. The client should check
+   * the details of the activity to confirm whether it was cancelled.
+   * @throws An error if the project ID, integration ID, or activity ID is invalid, or if there is an issue with the
+   * API request.
+   */
+  async cancelActivity(
+    projectId: string,
+    integrationId: string,
+    activityId: string,
+  ): Promise<AcceptedResponse> {
+    TaskBase.checkProjectId(projectId);
+    TaskBase.checkIntegrationId(integrationId);
+    TaskBase.checkActivityId(activityId);
+
+    return await this.integrationActivityApi.actionProjectsIntegrationsActivitiesCancel({
+      projectId,
+      integrationId,
+      activityId,
     });
   }
 }
