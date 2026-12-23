@@ -547,6 +547,8 @@ export class EnvironmentsTask extends TaskBase {
     environmentId: string,
     activityId: string,
   ): Promise<AcceptedResponse> {
+    TaskBase.checkEnvironmentId(environmentId);
+
     return await this.client.activities.cancel(projectId, activityId, environmentId);
   }
 
@@ -564,6 +566,8 @@ export class EnvironmentsTask extends TaskBase {
     environmentId: string,
     activityId: string,
   ): Promise<Activity> {
+    TaskBase.checkEnvironmentId(environmentId);
+
     return await this.client.activities.get(projectId, activityId, environmentId);
   }
 
@@ -575,6 +579,8 @@ export class EnvironmentsTask extends TaskBase {
    * @throws An error if the project ID or environment ID is invalid, or if there is an issue with the API request.
    */
   async listActivities(projectId: string, environmentId: string): Promise<Activity[]> {
+    TaskBase.checkEnvironmentId(environmentId);
+
     return await this.client.activities.list(projectId, environmentId);
   }
 

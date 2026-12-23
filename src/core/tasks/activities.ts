@@ -33,7 +33,7 @@ export class ActivitiesTask extends TaskBase {
     TaskBase.checkProjectId(projectId);
     TaskBase.checkActivityId(activityId);
 
-    if (!environmentId) {
+    if (environmentId === undefined) {
       return await this.prjActApi.actionProjectsActivitiesCancel({ projectId, activityId });
     } else {
       TaskBase.checkEnvironmentId(environmentId);
@@ -56,7 +56,7 @@ export class ActivitiesTask extends TaskBase {
     TaskBase.checkProjectId(projectId);
     TaskBase.checkActivityId(activityId);
 
-    if (!environmentId) {
+    if (environmentId === undefined) {
       return await this.prjActApi.getProjectsActivities({ projectId, activityId });
     } else {
       TaskBase.checkEnvironmentId(environmentId);
@@ -77,7 +77,7 @@ export class ActivitiesTask extends TaskBase {
   async list(projectId: string, environmentId?: string): Promise<Activity[]> {
     TaskBase.checkProjectId(projectId);
 
-    if (!environmentId) {
+    if (environmentId === undefined) {
       return await this.prjActApi.listProjectsActivities({ projectId });
     } else {
       TaskBase.checkEnvironmentId(environmentId);
@@ -99,7 +99,7 @@ export class ActivitiesTask extends TaskBase {
   async log(projectId: string, activityId: string, environmentId?: string): Promise<string> {
     TaskBase.checkProjectId(projectId);
     TaskBase.checkActivityId(activityId);
-    if (environmentId) {
+    if (environmentId !== undefined) {
       TaskBase.checkEnvironmentId(environmentId);
     }
 
