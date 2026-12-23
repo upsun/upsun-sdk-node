@@ -156,7 +156,7 @@ export function {{classname}}ToJSONTyped(value?: {{#hasReadOnly}}Omit<{{classnam
     '{{baseName}}': {{^required}}{{#isNullable}}value['{{name}}'] === null ? null : {{/isNullable}}{{^isNullable}}value['{{name}}'] == null ? undefined : {{/isNullable}}{{/required}}((value['{{name}}']{{#isNullable}} as any{{/isNullable}}){{^required}}{{#isNullable}}?{{/isNullable}}{{/required}}.toISOString()),
     {{/isDateTimeType}}
     {{#isArray}}
-    '{{baseName}}': {{#uniqueItems}}{{^required}}value['{{name}}'] == null ? undefined : {{/required}}{{#required}}{{#isNullable}}value['{{name}}'] == null ? null : {{/isNullable}}{{/required}}Array.from(value['{{name}}'] as Set<any>){{/uniqueItems}}{{^uniqueItems}}value['{{name}}']{{/uniqueItems}},
+    '{{baseName}}': {{#uniqueItems}}{{^required}}value['{{name}}'] == null ? {{#isNullable}}value['{{name}}']{{/isNullable}}{{^isNullable}}undefined{{/isNullable}} : {{/required}}{{#required}}{{#isNullable}}value['{{name}}'] == null ? null : {{/isNullable}}{{/required}}Array.from(value['{{name}}'] as Set<any>){{/uniqueItems}}{{^uniqueItems}}value['{{name}}']{{/uniqueItems}},
     {{/isArray}}
     {{^isDateType}}
     {{^isDateTimeType}}
@@ -169,14 +169,14 @@ export function {{classname}}ToJSONTyped(value?: {{#hasReadOnly}}Omit<{{classnam
     {{^isPrimitiveType}}
     {{#isArray}}
     {{#uniqueItems}}
-    '{{baseName}}': {{^required}}value['{{name}}'] == null ? undefined : {{/required}}({{#required}}{{#isNullable}}value['{{name}}'] == null ? null : {{/isNullable}}{{/required}}Array.from(value['{{name}}'] as Set<any>).map({{#items}}{{datatype}}{{/items}}ToJSON)),
+    '{{baseName}}': {{^required}}value['{{name}}'] == null ? {{#isNullable}}value['{{name}}']{{/isNullable}}{{^isNullable}}undefined{{/isNullable}} : {{/required}}({{#required}}{{#isNullable}}value['{{name}}'] == null ? null : {{/isNullable}}{{/required}}Array.from(value['{{name}}'] as Set<any>).map({{#items}}{{datatype}}{{/items}}ToJSON)),
     {{/uniqueItems}}
     {{^uniqueItems}}
-    '{{baseName}}': {{^required}}value['{{name}}'] == null ? undefined : {{/required}}({{#required}}{{#isNullable}}value['{{name}}'] == null ? null : {{/isNullable}}{{/required}}(value['{{name}}'] as Array<any>).map({{#items}}{{datatype}}{{/items}}ToJSON)),
+    '{{baseName}}': {{^required}}value['{{name}}'] == null ? {{#isNullable}}value['{{name}}']{{/isNullable}}{{^isNullable}}undefined{{/isNullable}} : {{/required}}({{#required}}{{#isNullable}}value['{{name}}'] == null ? null : {{/isNullable}}{{/required}}(value['{{name}}'] as Array<any>).map({{#items}}{{datatype}}{{/items}}ToJSON)),
     {{/uniqueItems}}
     {{/isArray}}
     {{#isMap}}
-    '{{baseName}}': {{^required}}value['{{name}}'] == null ? undefined : {{/required}}({{#required}}{{#isNullable}}value['{{name}}'] == null ? null : {{/isNullable}}{{/required}}mapValues(value['{{name}}'], {{#items}}{{datatype}}{{/items}}ToJSON)),
+    '{{baseName}}': {{^required}}value['{{name}}'] == null ? {{#isNullable}}value['{{name}}']{{/isNullable}}{{^isNullable}}undefined{{/isNullable}} : {{/required}}({{#required}}{{#isNullable}}value['{{name}}'] == null ? null : {{/isNullable}}{{/required}}mapValues(value['{{name}}'], {{#items}}{{datatype}}{{/items}}ToJSON)),
     {{/isMap}}
     {{^isArray}}
     {{^isMap}}
