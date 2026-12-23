@@ -122,7 +122,7 @@ describe('DomainsTask', () => {
       });
     });
 
-    it('should add a domain to environment with all parameters', async () => {
+    it('should add a domain to environment with attributes', async () => {
       const mockDomain = {
         name: 'env-example.com',
         ssl: { has_certificate: true },
@@ -136,7 +136,7 @@ describe('DomainsTask', () => {
         'project-123',
         'env-example.com',
         attributes,
-        true,
+        undefined,
         'old-env-domain.com',
         'env-456',
       );
@@ -147,7 +147,7 @@ describe('DomainsTask', () => {
         domainCreateInput: {
           name: 'env-example.com',
           attributes: attributes,
-          isDefault: true,
+          isDefault: undefined,
           replacementFor: 'old-env-domain.com',
         },
       });
