@@ -1,35 +1,41 @@
 import { UpsunClient } from '../../src/upsun.js';
 
-describe('Domain methods with an empty environment ID', () => {
+// An empty value is often an unset variable: it must not select the production domains.
+describe('Domain methods without a usable environment ID', () => {
   const client = new UpsunClient();
   client.setBearerToken('test-token');
+  const { domains, environments } = client;
 
-  // An empty string is often an unset variable: it must not select the production domains.
-  it.each<[string, () => Promise<unknown>]>([
-    ['environments.addDomain', () => client.environments.addDomain('proj-1', '', 'example.com')],
-    ['environments.deleteDomain', () => client.environments.deleteDomain('proj-1', '', 'dom-1')],
-    ['environments.getDomain', () => client.environments.getDomain('proj-1', '', 'dom-1')],
-    ['environments.listDomains', () => client.environments.listDomains('proj-1', '')],
-    [
-      'environments.updateDomain',
-      () => client.environments.updateDomain('proj-1', '', 'dom-1', { isDefault: true }),
-    ],
-    [
-      'domains.add',
-      () => client.domains.add('proj-1', 'example.com', undefined, undefined, undefined, ''),
-    ],
-    ['domains.delete', () => client.domains.delete('proj-1', 'dom-1', '')],
-    ['domains.get', () => client.domains.get('proj-1', 'dom-1', '')],
-    ['domains.list', () => client.domains.list('proj-1', '')],
-    ['domains.update', () => client.domains.update('proj-1', 'dom-1', { isDefault: true }, '')],
-  ])('%s throws "Environment ID is required"', async (_method, call) => {
-    await expect(call()).rejects.toThrow('Environment ID is required');
+  // The types refuse null and undefined, but a JavaScript caller can give them.
+  describe.each([[''], [null], [undefined]])('client.environments with %p', value => {
+    const environmentId = value as string;
+
+    it.each<[string, () => Promise<unknown>]>([
+      ['addDomain', () => environments.addDomain('proj-1', environmentId, 'example.com')],
+      ['deleteDomain', () => environments.deleteDomain('proj-1', environmentId, 'dom-1')],
+      ['getDomain', () => environments.getDomain('proj-1', environmentId, 'dom-1')],
+      ['listDomains', () => environments.listDomains('proj-1', environmentId)],
+      ['updateDomain', () => environments.updateDomain('proj-1', environmentId, 'dom-1', {})],
+    ])('%s throws "Environment ID is required"', async (_method, call) => {
+      await expect(call()).rejects.toThrow('Environment ID is required');
+    });
   });
 
-  // A JavaScript caller can omit the argument that TypeScript requires.
-  it('environments.deleteDomain throws when the environment ID is undefined', async () => {
-    await expect(
-      client.environments.deleteDomain('proj-1', undefined as unknown as string, 'dom-1'),
-    ).rejects.toThrow('Environment ID is required');
+  // Here, undefined is valid: it selects the project.
+  describe.each([[''], [null]])('client.domains with %p', value => {
+    const environmentId = value as string;
+
+    it.each<[string, () => Promise<unknown>]>([
+      [
+        'add',
+        () => domains.add('proj-1', 'example.com', undefined, undefined, undefined, environmentId),
+      ],
+      ['delete', () => domains.delete('proj-1', 'dom-1', environmentId)],
+      ['get', () => domains.get('proj-1', 'dom-1', environmentId)],
+      ['list', () => domains.list('proj-1', environmentId)],
+      ['update', () => domains.update('proj-1', 'dom-1', {}, environmentId)],
+    ])('%s throws "Environment ID is required"', async (_method, call) => {
+      await expect(call()).rejects.toThrow('Environment ID is required');
+    });
   });
 });
