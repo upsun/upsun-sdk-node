@@ -80,13 +80,7 @@ describe('DomainsTask', () => {
       mockDomainApi.createProjectsDomains.mockResolvedValue(mockDomain as any);
 
       const attributes = { cdn: 'enabled' };
-      const result = await domainsTask.add(
-        'project-123',
-        'example.com',
-        attributes,
-        true,
-        'old-domain.com',
-      );
+      const result = await domainsTask.add('project-123', 'example.com', attributes, true);
       expect(result).toBeDefined();
       expect(mockDomainApi.createProjectsDomains).toHaveBeenCalledWith({
         projectId: 'project-123',
@@ -94,7 +88,6 @@ describe('DomainsTask', () => {
           name: 'example.com',
           attributes: attributes,
           isDefault: true,
-          replacementFor: 'old-domain.com',
         },
       });
     });
@@ -108,21 +101,28 @@ describe('DomainsTask', () => {
 
       mockDomainApi.createProjectsEnvironmentsDomains.mockResolvedValue(mockDomain as any);
 
-      const result = await domainsTask.add('project-123', 'example.com', {}, false, '', 'env-456');
+      const result = await domainsTask.add(
+        'project-123',
+        'env-example.com',
+        undefined,
+        undefined,
+        'example.com',
+        'env-456',
+      );
       expect(result).toBeDefined();
       expect(mockDomainApi.createProjectsEnvironmentsDomains).toHaveBeenCalledWith({
         projectId: 'project-123',
         environmentId: 'env-456',
         domainCreateInput: {
-          name: 'example.com',
-          attributes: {},
-          isDefault: false,
-          replacementFor: '',
+          name: 'env-example.com',
+          attributes: undefined,
+          isDefault: undefined,
+          replacementFor: 'example.com',
         },
       });
     });
 
-    it('should add a domain to environment with all parameters', async () => {
+    it('should add a domain to environment with attributes', async () => {
       const mockDomain = {
         name: 'env-example.com',
         ssl: { has_certificate: true },
@@ -136,7 +136,7 @@ describe('DomainsTask', () => {
         'project-123',
         'env-example.com',
         attributes,
-        true,
+        undefined,
         'old-env-domain.com',
         'env-456',
       );
@@ -147,7 +147,7 @@ describe('DomainsTask', () => {
         domainCreateInput: {
           name: 'env-example.com',
           attributes: attributes,
-          isDefault: true,
+          isDefault: undefined,
           replacementFor: 'old-env-domain.com',
         },
       });
