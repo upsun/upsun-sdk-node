@@ -13,6 +13,10 @@ modelDocs: false
 authMethods:
 isOAuth: true
 
+# JSON.stringify writes a Set as {}.
+typeMappings:
+  set: Array
+
 nameMappings:
   _transactions: _transactionsFilter
 

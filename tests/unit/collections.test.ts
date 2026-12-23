@@ -52,6 +52,18 @@ describe('Collection responses', () => {
     ]);
   });
 
+  it('should keep the values of an array of unique items in JSON', async () => {
+    nock('https://api.upsun.com')
+      .get('/organizations/org-1')
+      .reply(200, { id: 'org-1', capabilities: ['projects:create', 'teams'] });
+
+    const organization = await client.organizations.info('org-1');
+
+    expect(JSON.parse(JSON.stringify(organization))).toMatchObject({
+      capabilities: ['projects:create', 'teams'],
+    });
+  });
+
   it('should keep the difference between a null field and an omitted field', async () => {
     nock('https://api.upsun.com')
       .get('/projects/proj-1/domains')
